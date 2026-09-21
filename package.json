@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "main": "dualmap.mjs",
-  "description": "A dual-map decision gate: witness E-plus (evidence supporting an action) and adversary E-minus (evidence-supported ways it fails) that cannot average each other away — one severe well-supported failure blocks. Implements Gary Floyd's Dual-Map Ethical Reasoning v0.2.",
+  "description": "A dual-map decision gate implementing Gary Floyd's Dual-Map Ethical Reasoning v0.2.",
   "author": "sjgant80-hub <sjgant80@gmail.com>",
   "license": "MIT",
   "scripts": {
