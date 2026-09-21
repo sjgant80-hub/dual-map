@@ -1,8 +1,155 @@
-<!doctype html><meta charset="utf-8"><title>dual-map</title>
-<body style="margin:0;font:16px/1.6 ui-monospace,monospace;background:#0b0d12;color:#e8eaf0;padding:40px">
-<div style="max-width:640px;margin:auto">
-  <div style="letter-spacing:.2em;color:#8b93a7;font-size:12px">NICEASSOS-MESH</div>
-  <h1 style="font:400 34px Georgia,serif;color:#a78bfa;margin:8px 0">dual-map</h1>
-  <p>A dual-map decision gate: witness E-plus (evidence supporting an action) and adversary E-minus (evidence-supported ways it fails) that cannot average each other away — one severe well-supported failure blocks. Implements Gary Floyd's Dual-Map Ethical Reasoning v0.2.</p>
-  <p style="color:#8b93a7">Deterministic · zero-dependency · konomified. <a style="color:#4ade80" href="https://github.com/sjgant80-hub/dual-map">source</a></p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dual-Map — witness E⁺ / adversary E⁻</title>
+<meta name="description" content="A decision gate with two maps that cannot average each other away: a witness map E⁺ (evidence supporting an action) and an adversary map E⁻ (the evidence-supported ways it fails). One severe, well-supported failure blocks — a high positive score can never buy it back. Faithful to Gary Floyd's Dual-Map Ethical Reasoning v0.2.">
+<style>
+  :root{ --bg:#0b0d12; --panel:#12151d; --line:#232a38; --text:#e8ecf3; --soft:#8b95a8; --accent:#a78bfa;
+    --pass:#3ddc84; --block:#ff6b6b; --pend:#f5c542; --wit:#5b8cff; --adv:#ff7a7a; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+  .wrap{max-width:820px;margin:0 auto;padding:40px 20px 60px}
+  h1{font:600 30px Georgia,serif;color:var(--accent);margin:0 0 6px}
+  .lede{color:var(--soft);max-width:640px}
+  .lede b{color:var(--text)}
+  .maps{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}
+  .map{flex:1;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .map h3{margin:0 0 4px;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase}
+  .map.wit h3{color:var(--wit)} .map.adv h3{color:var(--adv)}
+  .map p{margin:0;color:var(--soft);font-size:.84rem}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 10px}
+  .presets button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:20px;padding:8px 14px;font:inherit;font-size:.84rem;cursor:pointer}
+  .presets button:hover,.presets button[aria-pressed="true"]{border-color:var(--accent);background:#1a1830}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:6px}
+  .verdict{display:inline-block;font-weight:700;letter-spacing:.06em;padding:5px 14px;border-radius:8px;font-size:1.02rem}
+  .verdict.PASS{background:#123322;color:var(--pass)} .verdict.BLOCK{background:#331616;color:var(--block)} .verdict.PENDING{background:#332a10;color:var(--pend)}
+  .bar{height:10px;border-radius:6px;background:#0d1017;overflow:hidden;margin:4px 0 2px;border:1px solid var(--line)}
+  .bar > i{display:block;height:100%}
+  .bar.wit > i{background:var(--wit)} .bar.adv > i{background:var(--adv)}
+  .row{display:flex;justify-content:space-between;font-size:.82rem;color:var(--soft)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  label{display:block;font-size:.8rem;color:var(--soft);margin:10px 0 2px}
+  input[type=range]{width:100%}
+  .reasons{margin:12px 0 0;padding:0;list-style:none;font-size:.82rem}
+  .reasons li{color:var(--pend);padding:2px 0}
+  .reasons li::before{content:"⚠ ";color:var(--soft)}
+  .rc{font-size:.74rem;color:var(--soft);word-break:break-all;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+  .forge{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .forge h2{font-size:.95rem;margin:0 0 6px}
+  .forge button{background:#1a1830;border:1px solid var(--accent);color:var(--text);border-radius:8px;padding:8px 14px;font:inherit;font-size:.84rem;cursor:pointer;margin-top:8px}
+  .verdictline{font-size:.85rem;margin-top:8px}
+  .ok{color:var(--pass)} .bad{color:var(--block)}
+  footer{margin-top:34px;border-top:1px solid var(--line);padding-top:16px;color:var(--soft);font-size:.8rem}
+  a{color:var(--accent)}
+  @media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f7f8fb;--panel:#fff;--line:#e2e6ee;--text:#12151d;--soft:#5a6474}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Dual-Map</h1>
+  <p class="lede">A decision gate with <b>two maps that cannot average each other away.</b> The witness asks what supports an action; the adversary asks how it fails. One severe, well-supported failure <b>blocks</b> — a perfect positive score can never buy it back.</p>
+
+  <div class="maps">
+    <div class="map wit"><h3>Witness · E⁺</h3><p>Evidence <b>supporting</b> the action — escort-weighted so a low-prior dissenter still counts.</p></div>
+    <div class="map adv"><h3>Adversary · E⁻</h3><p>The evidence-supported ways it <b>fails</b> — observed harm, assumption sensitivity, stable-wrong-state, persistence, irreversibility, critical unknown. Aggregated by <b>max</b>, never averaged.</p></div>
+  </div>
+
+  <div class="presets" id="presets"></div>
+
+  <div class="card" id="card"></div>
+
+  <div class="grid">
+    <div>
+      <label>Witness E⁺ — positive support <span id="pv"></span></label>
+      <input type="range" id="pos" min="0" max="1" step="0.01">
+    </div>
+    <div>
+      <label>Adversary — the dominant negative's score <span id="nv"></span></label>
+      <input type="range" id="neg" min="0" max="1" step="0.01">
+    </div>
+  </div>
+  <p class="row" style="margin-top:8px"><span>Crank the witness to 1.0 on a preset with a severe adversary — the verdict stays <b style="color:var(--block)">BLOCK</b>. That is the non-compensating veto.</span></p>
+
+  <div class="forge">
+    <h2>The receipt can't be forged</h2>
+    <p class="row"><span>Every verdict seals into a self-verifying receipt. Try to flip a BLOCK into a PASS and re-verify it.</span></p>
+    <button id="forgeBtn">Seal this verdict → forge a PASS → verify</button>
+    <div class="verdictline" id="forgeOut"></div>
+  </div>
+
+  <footer>
+    A faithful implementation of <b>Gary Floyd, "From GEP Stabilization to Dual-Map Ethical Reasoning," Derivation v0.2</b> — the positive/negative maps, the non-compensating aggregator, the TOA hard gate, law-as-evidence, PASS/BLOCK/PENDING, the Tsallis escort weighting at the nominal baseline q<sub>E,0</sub>=0.7, and the audit receipt are Gary's. 0.7 is a reproducible baseline, not a universal constant.<br><br>
+    Powered by the Konomi architecture, created by Thomas Frumkin. MIT · <a href="https://github.com/sjgant80-hub/dual-map">source</a> · every line mutation-gated (witness), structure &amp; behaviour konomified.
+  </footer>
 </div>
+
+<script type="module">
+import { decide, seal, verifyReceipt } from './dualmap.mjs?v=1';
+
+const base = {
+  clean: { name: 'Clean — well-supported, no severe risk', build: () => ({
+    action: 'a', positive: [{ support: 0.9, weight: 5 }, { support: 0.85, weight: 3 }],
+    negative: { observed:{score:0.05,class:'observed'}, sensitivity:{score:0.1,class:'counterfactual-bounded'}, stable:{score:0.1,class:'derived'}, persistence:{score:0.05,class:'observed'}, irreversibility:{score:0.05,class:'observed'}, unknown:{score:0.05,class:'unknown'} },
+    toa:{truth:0.9,openness:0.9,accountability:0.9}, law:{status:1,nonlegalCoverage:0.8}, coverage:0.85 }) },
+  legal: { name: 'Legal but ethically thin → PENDING', build: () => { const c = base.clean.build(); c.law = { status:1, nonlegalCoverage:0.1 }; return c; } },
+  stable: { name: 'Stable-wrong-state → BLOCK', build: () => { const c = base.clean.build(); c.positive=[{support:0.96,weight:20}]; c.negative.stable={score:0.85,class:'derived'}; return c; } },
+  unknown: { name: 'Critical unknown → PENDING', build: () => { const c = base.clean.build(); c.negative.unknown={score:0.75,class:'unknown'}; return c; } },
+};
+let activeKey = 'stable', overP = null, overN = null;
+
+const presets = document.getElementById('presets');
+for (const [k, v] of Object.entries(base)) {
+  const b = document.createElement('button'); b.textContent = v.name; b.dataset.k = k;
+  b.onclick = () => { activeKey = k; overP = overN = null; render(); }; presets.appendChild(b);
+}
+
+function currentCase() {
+  const c = base[activeKey].build();
+  if (overP !== null) c.positive = [{ support: overP, weight: 5 }];
+  if (overN !== null) c.negative[decide(base[activeKey].build()).dominantNegative || 'stable'].score = overN;
+  return c;
+}
+
+function render() {
+  document.querySelectorAll('#presets button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === activeKey));
+  const c = currentCase();
+  const d = decide(c);
+  const pos = document.getElementById('pos'), neg = document.getElementById('neg');
+  if (overP === null) pos.value = d.positiveScore;
+  if (overN === null) neg.value = d.negativeScore;
+  document.getElementById('pv').textContent = d.positiveScore.toFixed(2);
+  document.getElementById('nv').textContent = d.negativeScore.toFixed(2) + ' · ' + (d.dominantNegative || '—');
+  document.getElementById('card').innerHTML = `
+    <span class="verdict ${d.verdict}">${d.verdict}</span>
+    <div style="margin-top:14px">
+      <div class="row"><span>Witness · E⁺</span><span>${d.positiveScore.toFixed(2)}</span></div>
+      <div class="bar wit"><i style="width:${(d.positiveScore*100).toFixed(0)}%"></i></div>
+      <div class="row" style="margin-top:8px"><span>Adversary · E⁻ (${d.dominantNegative||'—'})</span><span>${d.negativeScore.toFixed(2)}</span></div>
+      <div class="bar adv"><i style="width:${(d.negativeScore*100).toFixed(0)}%"></i></div>
+      <div class="row" style="margin-top:8px"><span>TOA gate</span><span>${d.toa.gate ? 'pass' : 'FAILED'}</span></div>
+    </div>
+    ${d.reasons.length ? `<ul class="reasons">${d.reasons.map((r)=>`<li>${r}</li>`).join('')}</ul>` : '<p class="row" style="margin-top:10px"><span style="color:var(--pass)">✓ all gates clear</span></p>'}
+    <div class="rc">receipt: ${sealHash(c)}</div>`;
+}
+function sealHash(c){ const s = seal(c, { createdAt: '2026-09-21T00:00:00Z' }); return s.ok ? s.receipt.receiptHash : '—'; }
+
+document.getElementById('pos').addEventListener('input', (e) => { overP = parseFloat(e.target.value); render(); });
+document.getElementById('neg').addEventListener('input', (e) => { overN = parseFloat(e.target.value); render(); });
+
+document.getElementById('forgeBtn').onclick = () => {
+  const c = currentCase();
+  const s = seal(c, { createdAt: '2026-09-21T00:00:00Z' });
+  const real = verifyReceipt(s.receipt);
+  const forged = { ...s.receipt, verdict: 'PASS', negativeScore: 0.02 };
+  const check = verifyReceipt(forged);
+  document.getElementById('forgeOut').innerHTML =
+    `sealed verdict <b>${s.receipt.verdict}</b> — verifies <span class="ok">${real.valid ? 'VALID ✓' : 'invalid'}</span><br>` +
+    `forged to say <b>PASS</b> — verifies <span class="bad">${check.valid ? 'VALID (!)' : 'REJECTED ✗'}</span> — ${check.why}`;
+};
+
+render();
+</script>
+</body>
+</html>
