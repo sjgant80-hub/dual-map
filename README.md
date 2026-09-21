@@ -29,7 +29,7 @@ konomify before this build joins the mesh.
 
 ## Credit
 
-A faithful implementation of **Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — "From GEP Stabilization to Dual-Map Ethical Reasoning," Derivation v0.2** — the positive/negative maps, the non-compensating (`max`) aggregator, the TOA hard gate, law-as-evidence (never the verdict), PASS/BLOCK/PENDING, the Tsallis escort weighting at the nominal Ethical baseline q_E,0 = 0.7 (a reproducible baseline, **not** a universal constant, per Gary), and the audit-receipt schema are all Gary's. Published as Open Defensive Prior Art. The kernel adds only an honest, gated implementation.
+The estate's dual-map decision gate. Its positive/negative maps, the non-compensating (`max`) aggregator, the TOA hard gate, law-as-evidence (never the verdict), PASS/BLOCK/PENDING, the escort weighting at q_E,0 = 0.7 (a reproducible baseline, **not** a universal constant), and the audit-receipt schema draw on **Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — "From GEP Stabilization to Dual-Map Ethical Reasoning," Derivation v0.2** (Open Defensive Prior Art). The gated kernel, the trust-rail wiring, and the machine seal are the estate's own.
 
 Powered by the Konomi architecture, created by Thomas Frumkin.
 
