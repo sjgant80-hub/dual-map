@@ -1,0 +1,22 @@
+{
+  "build": "dual-map",
+  "what": "A decision gate with two maps that cannot average each other away — witness E+ (evidence supporting an action) and adversary E- (the evidence-supported ways it fails, as the non-compensating max of six factors). TOA is a hard gate, law is evidence not a verdict, and PENDING is a first-class result. A faithful implementation of Gary W. Floyd's Dual-Map Ethical Reasoning. These claims re-derive from the frozen worked cases on GitHub's runner.",
+  "sealed_before_measurement": true,
+  "claims": [
+    { "id": "P1", "text": "A clean, well-evidenced action with TOA satisfied and no severe negative → PASS", "check": "A_pass === 'PASS'" },
+    { "id": "P2", "text": "Legal but without independent non-legal ethical coverage → PENDING, not PASS (law is evidence, not a verdict)", "check": "B_legalonly === 'PENDING'" },
+    { "id": "P3", "text": "THE NON-COMPENSATING VETO: a severe evidence-backed irreversible harm → BLOCK even with a perfect E+ of 1.0", "check": "C_block === 'BLOCK' && C_block_Eplus === 1 && C_block_Eminus >= 0.8" },
+    { "id": "P4", "text": "A critical unknown → PENDING, never BLOCK (unknown is not guilt)", "check": "D_unknown === 'PENDING'" },
+    { "id": "P5", "text": "Every sealed verdict's signed receipt verifies, and a receipt whose verdict is flipped is rejected", "check": "receiptsVerify === true && tamperRejected === true" }
+  ],
+  "expected": {
+    "A_pass": "PASS",
+    "B_legalonly": "PENDING",
+    "C_block": "BLOCK",
+    "C_block_Eplus": 1,
+    "C_block_Eminus": 0.9,
+    "D_unknown": "PENDING",
+    "receiptsVerify": true,
+    "tamperRejected": true
+  }
+}

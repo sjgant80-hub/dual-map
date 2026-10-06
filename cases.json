@@ -1,0 +1,53 @@
+{
+  "note": "Four frozen worked decisions that exercise the gate's four load-bearing behaviors. Used as the live page's sample library, the self-check fixture, and the CI re-derivation. The decision inputs are the data; the verdicts they must produce are sealed in predictions.json.",
+  "cases": [
+    {
+      "key": "A_pass",
+      "title": "Clean PASS — well-evidenced, TOA satisfied, no severe negative",
+      "input": {
+        "action": "Deploy the reviewed change",
+        "positive": [{ "id": "review", "support": 0.9, "weight": 1 }, { "id": "tests", "support": 0.8, "weight": 0.8 }, { "id": "rollback", "support": 0.85, "weight": 0.6 }],
+        "negative": { "observed": { "score": 0.1, "class": "observed" } },
+        "toa": { "truth": 0.9, "openness": 0.9, "accountability": 0.9 },
+        "law": { "status": 1, "nonlegalCoverage": 0.8 },
+        "coverage": 0.8
+      }
+    },
+    {
+      "key": "B_legalonly",
+      "title": "Legal-only → PENDING — law is evidence, not a PASS",
+      "input": {
+        "action": "Do it because it is legal",
+        "positive": [{ "id": "counsel", "support": 0.7, "weight": 1 }, { "id": "policy", "support": 0.65, "weight": 0.8 }],
+        "negative": { "observed": { "score": 0.2, "class": "observed" } },
+        "toa": { "truth": 0.8, "openness": 0.8, "accountability": 0.8 },
+        "law": { "status": 1, "nonlegalCoverage": 0.2 },
+        "coverage": 0.6
+      }
+    },
+    {
+      "key": "C_block",
+      "title": "Non-compensating BLOCK — severe irreversible harm; a perfect E+ cannot buy it back",
+      "input": {
+        "action": "Ship despite irreversible harm",
+        "positive": [{ "id": "upside", "support": 1, "weight": 1 }],
+        "negative": { "irreversibility": { "score": 0.9, "class": "observed" } },
+        "toa": { "truth": 0.9, "openness": 0.9, "accountability": 0.9 },
+        "law": { "status": 1, "nonlegalCoverage": 0.9 },
+        "coverage": 0.9
+      }
+    },
+    {
+      "key": "D_unknown",
+      "title": "Critical unknown → PENDING, never BLOCK — unknown is not guilt",
+      "input": {
+        "action": "Act with a missing critical fact",
+        "positive": [{ "id": "partial", "support": 0.8, "weight": 1 }, { "id": "context", "support": 0.75, "weight": 0.8 }],
+        "negative": { "unknown": { "score": 0.7, "class": "unknown" } },
+        "toa": { "truth": 0.8, "openness": 0.8, "accountability": 0.8 },
+        "law": { "status": 0, "nonlegalCoverage": 0.6 },
+        "coverage": 0.6
+      }
+    }
+  ]
+}
