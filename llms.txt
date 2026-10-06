@@ -1,0 +1,25 @@
+# dual-map
+
+> A decision gate with two maps that cannot average each other away: witness E+ (evidence supporting an
+> action, Tsallis-escort-weighted at q=0.7 so minority counter-evidence stays visible) and adversary E-
+> (the non-compensating MAX of six factors: observed harm, assumption-sensitivity, stable-wrong-state,
+> persistence, irreversibility, critical-unknown). One severe evidence-backed failure BLOCKS; a perfect
+> E+ can never buy it back. TOA (Truth/Openness/Accountability) is a hard gate; law is evidence, not a
+> verdict; PENDING / "I don't know" is a first-class result; a critical unknown is not guilt (→ PENDING,
+> never BLOCK). Bring your own decision + evidence → PASS / PENDING / BLOCK + a signed receipt you own,
+> plus a self-contained offline verifier. 100% in-browser.
+
+## Credit
+Faithful implementation of the derivation in: Gary W. Floyd, Lumiea Systems Research Division —
+ThunderStruck Service LLC (New Caney, Texas) — "From GEP Stabilization to Dual-Map Ethical Reasoning,"
+Derivation v0.2 (2026). Open Defensive Prior Art (Creative Commons). The idea/kernel/gate are the estate's
+own; GEP is credited as the source principle. Powered by the Konomi architecture (Thomas Frumkin).
+
+## Proof-of-play
+- dualmap.mjs + hash.mjs are mutation-witnessed (score ~0.93, reviewed-equivalents baselined) + unit-tested.
+- cases.json holds four frozen worked decisions; ci-verify.mjs re-derives their verdicts on GitHub's runner and checks predictions.json; the live page self-checks the same.
+- Verdicts: clean→PASS, legal-only→PENDING, severe irreversible harm→BLOCK (even at E+=1.0), critical unknown→PENDING.
+
+## Links
+- Live: https://sjgant80-hub.github.io/dual-map/
+- Source: https://github.com/sjgant80-hub/dual-map

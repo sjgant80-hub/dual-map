@@ -1,11 +1,20 @@
 name: ci
 on: [push, pull_request]
 jobs:
-  test:
+  gate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - run: node --test
+        with: { node-version: '22' }
+      - name: Data integrity — the sealed worked cases must be the exact frozen bytes
+        run: echo "5636e0a37e82446d30e3a4d8db9dffc964b599505df4f9740ed16dfe5baebd20  cases.json" | sha256sum -c -
+      - name: Unit tests
+        run: node --test
+      - name: Mutation gate — both kernels must be CLEAN
+        run: |
+          set -e
+          node witness.mjs mutate dualmap.mjs --test node --test
+          node witness.mjs mutate hash.mjs --test node --test
+      - name: Re-derive the sealed verdicts from the frozen cases and check predictions.json
+        run: node ci-verify.mjs

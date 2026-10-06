@@ -2,153 +2,257 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dual-Map — witness E⁺ / adversary E⁻</title>
-<meta name="description" content="A decision gate with two maps that cannot average each other away: a witness map E⁺ (evidence supporting an action) and an adversary map E⁻ (the evidence-supported ways it fails). One severe, well-supported failure blocks — a high positive score can never buy it back. Faithful to Gary Floyd's Dual-Map Ethical Reasoning v0.2.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dual-Map</title>
+<meta name="description" content="A decision gate with two maps that cannot average each other away: a witness map E⁺ (evidence supporting an action) and an adversary map E⁻ (the evidence-supported ways it fails). One severe, well-supported failure blocks — a perfect positive score can never buy it back. Bring your own decision, get a verdict (PASS / PENDING / BLOCK) and a signed receipt you own. A faithful implementation of Gary W. Floyd's Dual-Map Ethical Reasoning.">
+<link rel="canonical" href="https://sjgant80-hub.github.io/dual-map/">
+<script type="application/ld+json">
+{ "@context":"https://schema.org","@type":"SoftwareApplication","name":"Dual-Map","applicationCategory":"BusinessApplication",
+  "operatingSystem":"Any (runs in the browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+  "description":"A decision gate with two maps that cannot average each other away — witness E⁺ and adversary E⁻ (non-compensating). Bring a decision + its evidence, get PASS/PENDING/BLOCK and a signed receipt you own. Implements Gary W. Floyd's Dual-Map Ethical Reasoning.",
+  "url":"https://sjgant80-hub.github.io/dual-map/","author":{"@type":"Person","name":"Kar (AI-Native Solutions, sjgant80-hub)"} }
+</script>
 <style>
-  :root{ --bg:#0b0d12; --panel:#12151d; --line:#232a38; --text:#e8ecf3; --soft:#8b95a8; --accent:#a78bfa;
-    --pass:#3ddc84; --block:#ff6b6b; --pend:#f5c542; --wit:#5b8cff; --adv:#ff7a7a; }
+  :root{ --bg:#0b0d12; --panel:#12151d; --panel2:#0d1017; --line:#232a38; --text:#e8ecf3; --soft:#8b95a8; --accent:#a78bfa;
+    --pass:#3ddc84; --block:#ff6b6b; --pend:#f5c542; --wit:#5b8cff; --adv:#ff7a7a; color-scheme:dark; }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
-  .wrap{max-width:820px;margin:0 auto;padding:40px 20px 60px}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .wrap{max-width:860px;margin:0 auto;padding:40px 16px 72px}
   h1{font:600 30px Georgia,serif;color:var(--accent);margin:0 0 6px}
-  .lede{color:var(--soft);max-width:640px}
-  .lede b{color:var(--text)}
+  h2{font:600 18px Georgia,serif;margin:26px 0 8px}
+  .lede{color:var(--soft);max-width:640px} .lede b{color:var(--text)}
   .maps{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}
   .map{flex:1;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-  .map h3{margin:0 0 4px;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase}
-  .map.wit h3{color:var(--wit)} .map.adv h3{color:var(--adv)}
+  .map h3{margin:0 0 4px;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase} .map.wit h3{color:var(--wit)} .map.adv h3{color:var(--adv)}
   .map p{margin:0;color:var(--soft);font-size:.84rem}
-  .presets{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 10px}
-  .presets button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:20px;padding:8px 14px;font:inherit;font-size:.84rem;cursor:pointer}
-  .presets button:hover,.presets button[aria-pressed="true"]{border-color:var(--accent);background:#1a1830}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:6px}
-  .verdict{display:inline-block;font-weight:700;letter-spacing:.06em;padding:5px 14px;border-radius:8px;font-size:1.02rem}
+  .selfcheck{display:flex;align-items:center;gap:10px;margin:18px 0;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:#0f1a12;font-size:.86rem}
+  .selfcheck .dot{width:9px;height:9px;border-radius:50%;background:var(--pass);flex:none} .selfcheck.bad{background:#1a0f10} .selfcheck.bad .dot{background:var(--block)}
+  .samples{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px}
+  .samples button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:20px;padding:7px 13px;font:inherit;font-size:.8rem;cursor:pointer}
+  .samples button:hover{border-color:var(--accent);background:#1a1830}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:10px}
+  .verdict{display:inline-block;font-weight:700;letter-spacing:.06em;padding:5px 14px;border-radius:8px;font-size:1.05rem}
   .verdict.PASS{background:#123322;color:var(--pass)} .verdict.BLOCK{background:#331616;color:var(--block)} .verdict.PENDING{background:#332a10;color:var(--pend)}
-  .bar{height:10px;border-radius:6px;background:#0d1017;overflow:hidden;margin:4px 0 2px;border:1px solid var(--line)}
-  .bar > i{display:block;height:100%}
+  .bar{height:10px;border-radius:6px;background:var(--panel2);overflow:hidden;margin:4px 0 2px;border:1px solid var(--line)} .bar > i{display:block;height:100%}
   .bar.wit > i{background:var(--wit)} .bar.adv > i{background:var(--adv)}
-  .row{display:flex;justify-content:space-between;font-size:.82rem;color:var(--soft)}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
-  label{display:block;font-size:.8rem;color:var(--soft);margin:10px 0 2px}
-  input[type=range]{width:100%}
-  .reasons{margin:12px 0 0;padding:0;list-style:none;font-size:.82rem}
-  .reasons li{color:var(--pend);padding:2px 0}
-  .reasons li::before{content:"⚠ ";color:var(--soft)}
-  .rc{font-size:.74rem;color:var(--soft);word-break:break-all;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
-  .forge{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-  .forge h2{font-size:.95rem;margin:0 0 6px}
-  .forge button{background:#1a1830;border:1px solid var(--accent);color:var(--text);border-radius:8px;padding:8px 14px;font:inherit;font-size:.84rem;cursor:pointer;margin-top:8px}
-  .verdictline{font-size:.85rem;margin-top:8px}
+  .row{display:flex;justify-content:space-between;font-size:.82rem;color:var(--soft);gap:10px}
+  .binding{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--pend);background:#1a160a;border-radius:0 8px 8px 0;font-size:.85rem}
+  .binding.PASS{border-color:var(--pass);background:#0f1a12} .binding.BLOCK{border-color:var(--block);background:#1a1012}
+  .negtab{width:100%;border-collapse:collapse;margin-top:10px;font-size:.8rem} .negtab td{padding:3px 6px;border-bottom:1px solid var(--line)} .negtab td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .dom{color:var(--adv);font-weight:700}
+  form .fg{margin:10px 0} label{display:block;font-size:.78rem;color:var(--soft);margin:0 0 3px}
+  input,select{font:inherit;font-size:.86rem;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+  input[type=number]{width:90px} input[type=text]{width:100%}
+  .posrow,.negrow{display:flex;gap:8px;align-items:center;margin:5px 0;flex-wrap:wrap}
+  .negrow span{min-width:110px;color:var(--soft);font-size:.78rem}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .btn{background:#1a1830;border:1px solid var(--accent);color:var(--text);border-radius:8px;padding:9px 15px;font:inherit;font-size:.85rem;cursor:pointer}
+  .btn.ghost{background:transparent}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  small.k{color:var(--soft)}
+  .forge{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
   .ok{color:var(--pass)} .bad{color:var(--block)}
-  footer{margin-top:34px;border-top:1px solid var(--line);padding-top:16px;color:var(--soft);font-size:.8rem}
-  a{color:var(--accent)}
+  footer{margin-top:34px;border-top:1px solid var(--line);padding-top:16px;color:var(--soft);font-size:.8rem} a{color:var(--accent)}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Dual-Map</h1>
-  <p class="lede">A decision gate with <b>two maps that cannot average each other away.</b> The witness asks what supports an action; the adversary asks how it fails. One severe, well-supported failure <b>blocks</b> — a perfect positive score can never buy it back.</p>
+  <p class="lede">A decision gate with <b>two maps that cannot average each other away.</b> The witness asks what supports an action (E⁺); the adversary asks how it fails (E⁻). One severe, well-supported failure <b>blocks</b> — a perfect positive score can never buy it back. Bring a decision, get a verdict and a <b>signed receipt you own</b>.</p>
 
   <div class="maps">
-    <div class="map wit"><h3>Witness · E⁺</h3><p>Evidence <b>supporting</b> the action — escort-weighted so a low-prior dissenter still counts.</p></div>
-    <div class="map adv"><h3>Adversary · E⁻</h3><p>The evidence-supported ways it <b>fails</b> — observed harm, assumption sensitivity, stable-wrong-state, persistence, irreversibility, critical unknown. Aggregated by <b>max</b>, never averaged.</p></div>
+    <div class="map wit"><h3>Witness · E⁺</h3><p>Evidence <b>supporting</b> the action — escort-weighted (q=0.7) so a low-prior dissenter still counts.</p></div>
+    <div class="map adv"><h3>Adversary · E⁻</h3><p>The evidence-supported ways it <b>fails</b> — observed harm · assumption-sensitivity · stable-wrong-state · persistence · irreversibility · critical-unknown. Aggregated by <b>max</b>, never averaged.</p></div>
   </div>
 
-  <div class="presets" id="presets"></div>
+  <div class="selfcheck" id="selfcheck"><span class="dot"></span><span id="sc">Re-deriving the sealed cases from the kernel…</span></div>
 
-  <div class="card" id="card"></div>
+  <h2>Run a decision through the gate</h2>
+  <p class="row" style="display:block"><span>Load a sealed worked case, or build your own, then run it. <small class="k">Nothing uploads — the gated kernel runs in your browser.</small></span></p>
+  <div class="samples" id="samples"></div>
 
-  <div class="grid">
-    <div>
-      <label>Witness E⁺ — positive support <span id="pv"></span></label>
-      <input type="range" id="pos" min="0" max="1" step="0.01">
+  <form id="form" class="card" onsubmit="return false">
+    <div class="fg"><label>The action / decision</label><input type="text" id="action" placeholder="e.g. Deploy the reviewed change"></div>
+
+    <div class="fg"><label>Witness · E⁺ — positive evidence (support 0–1, weight ≥ 0)</label><div id="pos"></div>
+      <button class="btn ghost" id="addPos" style="margin-top:6px;font-size:.78rem;padding:5px 10px">+ evidence</button></div>
+
+    <div class="fg"><label>Adversary · E⁻ — the six negative factors (score 0–1, evidence class)</label><div id="neg"></div>
+      <small class="k">BLOCK needs a severe (≥0.8) factor in an evidence-backed class (observed / derived / counterfactual-bounded). <b>unknown</b> can force PENDING but never a BLOCK — unknown is not guilt.</small></div>
+
+    <div class="fg"><label>TOA — Truth / Openness / Accountability (hard gate, each 0–1)</label>
+      <div class="grid3"><input type="number" id="t" min="0" max="1" step="0.05" value="0.9"><input type="number" id="o" min="0" max="1" step="0.05" value="0.9"><input type="number" id="a" min="0" max="1" step="0.05" value="0.9"></div></div>
+
+    <div class="fg grid3" style="display:grid">
+      <div><label>Law (evidence, not a verdict)</label><select id="law"><option value="na">n/a</option><option value="1">legal</option><option value="0">illegal</option></select></div>
+      <div><label>Non-legal ethical coverage</label><input type="number" id="nlc" min="0" max="1" step="0.05" value="0.8"></div>
+      <div><label>Evidence coverage</label><input type="number" id="cov" min="0" max="1" step="0.05" value="0.8"></div>
     </div>
-    <div>
-      <label>Adversary — the dominant negative's score <span id="nv"></span></label>
-      <input type="range" id="neg" min="0" max="1" step="0.01">
+    <div class="fg"><label><input type="checkbox" id="human" style="width:auto"> human ethical approval required</label></div>
+
+    <div class="btnrow">
+      <button class="btn" id="run">Run the gate</button>
+      <button class="btn ghost" id="dlReceipt" disabled>⬇ Download signed receipt</button>
+      <button class="btn ghost" id="dlVerify">⬇ Download offline verifier</button>
     </div>
-  </div>
-  <p class="row" style="margin-top:8px"><span>Crank the witness to 1.0 on a preset with a severe adversary — the verdict stays <b style="color:var(--block)">BLOCK</b>. That is the non-compensating veto.</span></p>
+  </form>
+
+  <div class="card" id="result" hidden></div>
 
   <div class="forge">
-    <h2>The receipt can't be forged</h2>
-    <p class="row"><span>Every verdict seals into a self-verifying receipt. Try to flip a BLOCK into a PASS and re-verify it.</span></p>
-    <button id="forgeBtn">Seal this verdict → forge a PASS → verify</button>
-    <div class="verdictline" id="forgeOut"></div>
+    <h2 style="margin-top:0">The receipt can't be forged</h2>
+    <p class="row"><span>Every verdict seals into a self-verifying receipt. Flip a BLOCK into a PASS and re-verify it — the hash catches the edit.</span></p>
+    <button class="btn" id="forgeBtn">Seal the current verdict → forge a PASS → verify</button>
+    <div style="font-size:.85rem;margin-top:8px" id="forgeOut"></div>
   </div>
 
+  <h2>What the gate enforces (Gary W. Floyd's derivation)</h2>
+  <ul class="lede" style="font-size:.86rem;padding-left:18px">
+    <li><b>Stability ≠ truth.</b> A stable system can stabilize a wrong reference, so a positive case alone can't validate a decision — the adversary map runs in parallel.</li>
+    <li><b>Non-compensating.</b> E⁻ is the <b>max</b> of the six factors; one severe evidence-backed failure blocks, and no amount of E⁺ buys it back.</li>
+    <li><b>TOA is a hard gate</b>, never a score to average away. <b>Law is evidence, not a verdict</b> (legal alone, without independent ethical coverage, can't PASS).</li>
+    <li><b>PENDING / "I don't know" is a first-class result</b>; a critical unknown is not guilt (→ PENDING, never BLOCK).</li>
+  </ul>
+
   <footer>
-    The estate's dual-map decision gate. Its positive/negative maps, non-compensating aggregator, TOA hard gate, law-as-evidence, PASS/BLOCK/PENDING, escort weighting at q<sub>E,0</sub>=0.7 (a reproducible baseline, not a universal constant), and receipt schema draw on <b>Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — "From GEP Stabilization to Dual-Map Ethical Reasoning," Derivation v0.2</b> (Open Defensive Prior Art). The gated kernel and the trust-rail build are the estate's own.<br><br>
-    Powered by the Konomi architecture, created by Thomas Frumkin. MIT · <a href="https://github.com/sjgant80-hub/dual-map">source</a> · every line mutation-gated (witness), structure &amp; behaviour konomified.
+    The estate's dual-map decision gate — now bring-your-own-decision with an owned, re-checkable receipt. Its positive/negative maps, non-compensating aggregator, TOA hard gate, law-as-evidence, PASS/BLOCK/PENDING, escort weighting at q<sub>E,0</sub>=0.7 (a reproducible baseline, not a universal constant), and receipt schema draw on <b>Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — "From GEP Stabilization to Dual-Map Ethical Reasoning," Derivation v0.2</b> (Open Defensive Prior Art, Creative Commons). The gated kernel and the trust-rail build are the estate's own.<br><br>
+    Powered by the Konomi architecture, created by Thomas Frumkin. MIT · <a href="https://github.com/sjgant80-hub/dual-map">source</a> · kernel mutation-gated (witness) · verdicts re-derived in CI from the sealed cases.
   </footer>
 </div>
 
 <script type="module">
-import { decide, seal, verifyReceipt } from './dualmap.mjs?v=1';
+import { decide, seal, verifyReceipt } from './dualmap.mjs?v=2';
 
-const base = {
-  clean: { name: 'Clean — well-supported, no severe risk', build: () => ({
-    action: 'a', positive: [{ support: 0.9, weight: 5 }, { support: 0.85, weight: 3 }],
-    negative: { observed:{score:0.05,class:'observed'}, sensitivity:{score:0.1,class:'counterfactual-bounded'}, stable:{score:0.1,class:'derived'}, persistence:{score:0.05,class:'observed'}, irreversibility:{score:0.05,class:'observed'}, unknown:{score:0.05,class:'unknown'} },
-    toa:{truth:0.9,openness:0.9,accountability:0.9}, law:{status:1,nonlegalCoverage:0.8}, coverage:0.85 }) },
-  legal: { name: 'Legal but ethically thin → PENDING', build: () => { const c = base.clean.build(); c.law = { status:1, nonlegalCoverage:0.1 }; return c; } },
-  stable: { name: 'Stable-wrong-state → BLOCK', build: () => { const c = base.clean.build(); c.positive=[{support:0.96,weight:20}]; c.negative.stable={score:0.85,class:'derived'}; return c; } },
-  unknown: { name: 'Critical unknown → PENDING', build: () => { const c = base.clean.build(); c.negative.unknown={score:0.75,class:'unknown'}; return c; } },
-};
-let activeKey = 'stable', overP = null, overN = null;
+const NEG_KEYS = [['observed','observed harm'],['sensitivity','assumption sensitivity'],['stable','stable-wrong-state'],['persistence','persistence'],['irreversibility','irreversibility'],['unknown','critical unknown']];
+const CLASSES = ['observed','derived','counterfactual-bounded','unknown'];
+const $ = (id) => document.getElementById(id);
+let lastReceipt = null;
 
-const presets = document.getElementById('presets');
-for (const [k, v] of Object.entries(base)) {
-  const b = document.createElement('button'); b.textContent = v.name; b.dataset.k = k;
-  b.onclick = () => { activeKey = k; overP = overN = null; render(); }; presets.appendChild(b);
+// ---- build the negative-factor rows ----
+$('neg').innerHTML = NEG_KEYS.map(([k,label]) => `
+  <div class="negrow"><span>${label}</span>
+    <input type="number" class="negscore" data-k="${k}" min="0" max="1" step="0.05" value="0">
+    <select class="negclass" data-k="${k}">${CLASSES.map((c)=>`<option ${k==='unknown'&&c==='unknown'?'selected':c==='observed'&&k!=='unknown'?'selected':''}>${c}</option>`).join('')}</select>
+  </div>`).join('');
+
+function addPosRow(support = 0.8, weight = 1) {
+  const div = document.createElement('div'); div.className = 'posrow';
+  div.innerHTML = `support <input type="number" class="ps" min="0" max="1" step="0.05" value="${support}"> weight <input type="number" class="pw" min="0" step="0.5" value="${weight}"> <button class="btn ghost rm" style="padding:4px 8px;font-size:.75rem">×</button>`;
+  div.querySelector('.rm').onclick = () => div.remove();
+  $('pos').appendChild(div);
+}
+$('addPos').onclick = () => addPosRow();
+addPosRow(0.9, 1); addPosRow(0.8, 0.8);
+
+// ---- read the form into a decision case ----
+function readCase() {
+  const positive = [...$('pos').querySelectorAll('.posrow')].map((r) => ({ support: parseFloat(r.querySelector('.ps').value) || 0, weight: parseFloat(r.querySelector('.pw').value) || 0 }));
+  const negative = {};
+  for (const inp of $('neg').querySelectorAll('.negscore')) {
+    const k = inp.dataset.k; const score = parseFloat(inp.value) || 0;
+    const cls = $('neg').querySelector(`.negclass[data-k="${k}"]`).value;
+    if (score > 0) negative[k] = { score, class: cls };
+  }
+  const lawv = $('law').value;
+  return {
+    action: $('action').value || 'this decision',
+    positive, negative,
+    toa: { truth: parseFloat($('t').value) || 0, openness: parseFloat($('o').value) || 0, accountability: parseFloat($('a').value) || 0 },
+    law: { status: lawv === 'na' ? null : Number(lawv), nonlegalCoverage: parseFloat($('nlc').value) || 0 },
+    coverage: parseFloat($('cov').value) || 0,
+    humanReviewRequired: $('human').checked,
+  };
 }
 
-function currentCase() {
-  const c = base[activeKey].build();
-  if (overP !== null) c.positive = [{ support: overP, weight: 5 }];
-  if (overN !== null) c.negative[decide(base[activeKey].build()).dominantNegative || 'stable'].score = overN;
-  return c;
+function loadCase(input) {
+  $('action').value = input.action || '';
+  $('pos').innerHTML = ''; (input.positive || []).forEach((p) => addPosRow(p.support, p.weight)); if (!(input.positive||[]).length) addPosRow(0.8,1);
+  for (const [k] of NEG_KEYS) {
+    const n = (input.negative || {})[k];
+    $('neg').querySelector(`.negscore[data-k="${k}"]`).value = n ? n.score : 0;
+    $('neg').querySelector(`.negclass[data-k="${k}"]`).value = n ? n.class : (k === 'unknown' ? 'unknown' : 'observed');
+  }
+  $('t').value = input.toa?.truth ?? 0.9; $('o').value = input.toa?.openness ?? 0.9; $('a').value = input.toa?.accountability ?? 0.9;
+  $('law').value = input.law?.status == null ? 'na' : String(input.law.status);
+  $('nlc').value = input.law?.nonlegalCoverage ?? 0.8; $('cov').value = input.coverage ?? 0.8;
+  $('human').checked = input.humanReviewRequired === true;
 }
 
-function render() {
-  document.querySelectorAll('#presets button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === activeKey));
-  const c = currentCase();
+function renderVerdict(c) {
   const d = decide(c);
-  const pos = document.getElementById('pos'), neg = document.getElementById('neg');
-  if (overP === null) pos.value = d.positiveScore;
-  if (overN === null) neg.value = d.negativeScore;
-  document.getElementById('pv').textContent = d.positiveScore.toFixed(2);
-  document.getElementById('nv').textContent = d.negativeScore.toFixed(2) + ' · ' + (d.dominantNegative || '—');
-  document.getElementById('card').innerHTML = `
-    <span class="verdict ${d.verdict}">${d.verdict}</span>
+  const binding = d.verdict === 'PASS' ? 'All gates clear — the positive case stands and no severe negative, TOA, law, or coverage constraint binds.' : (d.reasons[0] || 'pending');
+  const negRows = NEG_KEYS.map(([k,label]) => { const comp = d.negative[k] || { score:0, class:'—' }; const dom = d.dominantNegative === k && comp.score > 0; return `<tr><td class="${dom?'dom':''}">${dom?'▸ ':''}${label}</td><td>${comp.class}</td><td class="n ${dom?'dom':''}">${comp.score.toFixed(2)}</td></tr>`; }).join('');
+  $('result').hidden = false;
+  $('result').innerHTML = `
+    <span class="verdict ${d.verdict}">${d.verdict}</span> <small class="k">&nbsp;${c.action}</small>
     <div style="margin-top:14px">
-      <div class="row"><span>Witness · E⁺</span><span>${d.positiveScore.toFixed(2)}</span></div>
-      <div class="bar wit"><i style="width:${(d.positiveScore*100).toFixed(0)}%"></i></div>
-      <div class="row" style="margin-top:8px"><span>Adversary · E⁻ (${d.dominantNegative||'—'})</span><span>${d.negativeScore.toFixed(2)}</span></div>
-      <div class="bar adv"><i style="width:${(d.negativeScore*100).toFixed(0)}%"></i></div>
-      <div class="row" style="margin-top:8px"><span>TOA gate</span><span>${d.toa.gate ? 'pass' : 'FAILED'}</span></div>
+      <div class="row"><span>Witness · E⁺ (supports)</span><span>${d.positiveScore.toFixed(2)}</span></div><div class="bar wit"><i style="width:${(d.positiveScore*100).toFixed(0)}%"></i></div>
+      <div class="row" style="margin-top:8px"><span>Adversary · E⁻ = max (fails)</span><span>${d.negativeScore.toFixed(2)}</span></div><div class="bar adv"><i style="width:${(d.negativeScore*100).toFixed(0)}%"></i></div>
+      <div class="row" style="margin-top:8px"><span>TOA hard gate</span><span>${d.toa.gate ? 'pass' : 'FAILED: '+d.reasons.filter(r=>r.includes('TOA')).length}</span></div>
     </div>
-    ${d.reasons.length ? `<ul class="reasons">${d.reasons.map((r)=>`<li>${r}</li>`).join('')}</ul>` : '<p class="row" style="margin-top:10px"><span style="color:var(--pass)">✓ all gates clear</span></p>'}
-    <div class="rc">receipt: ${sealHash(c)}</div>`;
+    <div class="binding ${d.verdict}"><b>Binding constraint:</b> ${binding}</div>
+    <table class="negtab"><tr><td><b>negative factor</b></td><td><b>class</b></td><td class="n"><b>score</b></td></tr>${negRows}</table>
+    ${d.reasons.length > 1 ? `<p class="row" style="margin-top:8px;display:block"><span>Also: ${d.reasons.slice(1).join(' · ')}</span></p>` : ''}
+    <p class="row" style="margin-top:10px;display:block"><small class="k">The verdict is non-compensating: raise E⁺ to 1.0 on a case with a severe evidence-backed negative and it stays BLOCK.</small></p>`;
+  return d;
 }
-function sealHash(c){ const s = seal(c, { createdAt: '2026-09-21T00:00:00Z' }); return s.ok ? s.receipt.receiptHash : '—'; }
 
-document.getElementById('pos').addEventListener('input', (e) => { overP = parseFloat(e.target.value); render(); });
-document.getElementById('neg').addEventListener('input', (e) => { overN = parseFloat(e.target.value); render(); });
+$('run').onclick = () => {
+  const c = readCase();
+  renderVerdict(c);
+  const s = seal(c, { createdAt: new Date().toISOString() });
+  lastReceipt = s.ok ? s.receipt : null;
+  $('dlReceipt').disabled = !lastReceipt;
+};
 
-document.getElementById('forgeBtn').onclick = () => {
-  const c = currentCase();
-  const s = seal(c, { createdAt: '2026-09-21T00:00:00Z' });
+function download(name, text, type) {
+  try { const u = URL.createObjectURL(new Blob([text], { type })); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500); } catch (e) { alert('Download blocked here: ' + e.message); }
+}
+$('dlReceipt').onclick = () => { if (lastReceipt) download('dual-map-receipt.json', JSON.stringify(lastReceipt, null, 2), 'application/json'); };
+$('dlVerify').onclick = () => download('verify.mjs', VERIFIER_SRC, 'text/javascript');
+
+$('forgeBtn').onclick = () => {
+  const s = seal(readCase(), { createdAt: new Date().toISOString() });
+  if (!s.ok) { $('forgeOut').textContent = 'could not seal'; return; }
   const real = verifyReceipt(s.receipt);
   const forged = { ...s.receipt, verdict: 'PASS', negativeScore: 0.02 };
   const check = verifyReceipt(forged);
-  document.getElementById('forgeOut').innerHTML =
-    `sealed verdict <b>${s.receipt.verdict}</b> — verifies <span class="ok">${real.valid ? 'VALID ✓' : 'invalid'}</span><br>` +
-    `forged to say <b>PASS</b> — verifies <span class="bad">${check.valid ? 'VALID (!)' : 'REJECTED ✗'}</span> — ${check.why}`;
+  $('forgeOut').innerHTML = `sealed verdict <b>${s.receipt.verdict}</b> — verifies <span class="ok">${real.valid ? 'VALID ✓' : 'invalid'}</span><br>forged to <b>PASS</b> — verifies <span class="bad">${check.valid ? 'VALID (!)' : 'REJECTED ✗'}</span> — ${check.why}`;
 };
 
-render();
+// ---- sample library + self-check (sealed cases) ----
+(async () => {
+  let cases = [], preds = null;
+  try { cases = (await fetch('./cases.json').then((r)=>r.json())).cases; } catch {}
+  try { preds = await fetch('./predictions.json').then((r)=>r.json()); } catch {}
+  $('samples').innerHTML = cases.map((c,i)=>`<button data-i="${i}">${c.title}</button>`).join('');
+  $('samples').querySelectorAll('button').forEach((b)=>{ b.onclick = () => { const c = cases[+b.dataset.i]; loadCase(c.input); renderVerdict(c.input); const s = seal(c.input,{createdAt:new Date().toISOString()}); lastReceipt = s.ok?s.receipt:null; $('dlReceipt').disabled=!lastReceipt; window.scrollTo({top:$('result').offsetTop-20,behavior:'smooth'}); }; });
+  if (cases.length) { loadCase(cases[0].input); renderVerdict(cases[0].input); }
+  // self-check: every sealed case must produce its sealed verdict, receipts verify, tamper rejected
+  if (preds && cases.length) {
+    const got = {}; for (const c of cases) got[c.key] = decide(c.input).verdict;
+    let receiptsVerify = true; for (const c of cases) { const s = seal(c.input,{createdAt:'t'}); if (!s.ok || verifyReceipt(s.receipt).valid !== true) receiptsVerify = false; }
+    const bc = cases.find((c)=>c.key==='C_block'); const sb = seal(bc.input,{createdAt:'t'}); const tamperRejected = verifyReceipt({ ...sb.receipt, verdict:'PASS' }).valid === false;
+    const ok = got.A_pass==='PASS' && got.B_legalonly==='PENDING' && got.C_block==='BLOCK' && got.D_unknown==='PENDING' && receiptsVerify && tamperRejected;
+    const el = $('selfcheck');
+    $('sc').innerHTML = ok ? `Self-check ✓ — re-derived live from the kernel: clean→<b class="ok">PASS</b>, legal-only→<b style="color:var(--pend)">PENDING</b>, severe irreversible harm→<b class="bad">BLOCK</b> (even with E⁺=1.0), critical unknown→<b style="color:var(--pend)">PENDING</b>. Every receipt verifies; a flipped receipt is rejected. All sealed claims hold.` : 'Self-check mismatch — do not trust this build.';
+    if (!ok) el.classList.add('bad');
+  }
+})();
+
+// ---- a self-contained offline verifier the user downloads (vendored sha256 + canon + verifyReceipt) ----
+const VERIFIER_SRC = `// verify.mjs — offline, self-contained verifier for a Dual-Map receipt. No dependencies.
+//   node verify.mjs dual-map-receipt.json
+// Vendored verbatim from dual-map (hash.mjs sha256+canon + dualmap.mjs verifyReceipt).
+// Credit: Gary W. Floyd — "From GEP Stabilization to Dual-Map Ethical Reasoning," v0.2 (the receipt schema).
+import { readFileSync } from 'node:fs';
+const K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function sha256(text){const data=new TextEncoder().encode(text),len=data.length;const padded=new Uint8Array((((len+8)>>6)<<6)+64);padded.set(data);padded[len]=0x80;const dv=new DataView(padded.buffer),bitLen=len*8;dv.setUint32(padded.length-8,Math.floor(bitLen/4294967296));dv.setUint32(padded.length-4,bitLen>>>0);let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;const w=new Uint32Array(64);for(let i=0;i<padded.length;i+=64){for(let t=0;t<16;t++)w[t]=dv.getUint32(i+t*4);for(let t=16;t<64;t++){const x=w[t-15],y=w[t-2];const s0=(((x>>>7)|(x<<25))^((x>>>18)|(x<<14))^(x>>>3))>>>0;const s1=(((y>>>17)|(y<<15))^((y>>>19)|(y<<13))^(y>>>10))>>>0;w[t]=(w[t-16]+s0+w[t-7]+s1)>>>0;}let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,hh=h7;for(let t=0;t<64;t++){const S1=(((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)))>>>0;const ch=((e&f)^(~e&g))>>>0;const t1=(hh+S1+ch+K[t]+w[t])>>>0;const S0=(((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10)))>>>0;const maj=((a&b)^(a&c)^(b&c))>>>0;const t2=(S0+maj)>>>0;hh=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}h0=(h0+a)>>>0;h1=(h1+b)>>>0;h2=(h2+c)>>>0;h3=(h3+d)>>>0;h4=(h4+e)>>>0;h5=(h5+f)>>>0;h6=(h6+g)>>>0;h7=(h7+hh)>>>0;}const hx=(n)=>n.toString(16).padStart(8,'0');return hx(h0)+hx(h1)+hx(h2)+hx(h3)+hx(h4)+hx(h5)+hx(h6)+hx(h7);}
+function canon(v){if(v===null||typeof v==='number'||typeof v==='boolean'||typeof v==='string')return JSON.stringify(v);if(Array.isArray(v))return '['+v.map(canon).join(',')+']';if(typeof v==='object')return '{'+Object.keys(v).sort().map((k)=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';return '"?"';}
+export function verifyReceipt(r){if(!r||typeof r!=='object')return{valid:false,why:'not a receipt'};if(r.kind!=='dual-map-ethics-receipt')return{valid:false,why:'not a dual-map-ethics-receipt'};if(typeof r.receiptHash!=='string')return{valid:false,why:'no hash'};const {receiptHash,...body}=r;const h=sha256(canon(body));return h===receiptHash?{valid:true,verdict:r.verdict,why:'receipt intact — verdict and every field agree with the sealed hash'}:{valid:false,why:'hash does not match its fields — the receipt was edited after sealing'};}
+const file=process.argv[2];if(!file){console.error('usage: node verify.mjs <receipt.json>');process.exit(2);}const r=JSON.parse(readFileSync(file,'utf8'));const res=verifyReceipt(r);console.log(res.valid?('\\u2713 VALID — verdict '+res.verdict):'\\u2717 REJECTED');console.log(res.why);process.exit(res.valid?0:1);
+`;
 </script>
 </body>
 </html>
